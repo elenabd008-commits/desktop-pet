@@ -1,0 +1,25 @@
+# Godot 4 generated files
+.godot/
+*.translation
+
+# Export
+export_presets.cfg
+*.pck
+*.exe
+*.dll
+*.so
+*.dylib
+*.apk
+*.aab
+*.zip
+*.app
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Local LLM secrets (also stored under Godot user://)
+llm_config.cfg
+*.secret
