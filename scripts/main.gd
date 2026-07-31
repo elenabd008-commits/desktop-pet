@@ -51,14 +51,7 @@ func _ready() -> void:
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, _always_on_top)
 	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
 
-	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
-	var size := DisplayServer.window_get_size()
-	DisplayServer.window_set_position(
-		Vector2i(
-			screen.position.x + screen.size.x - size.x - 24,
-			screen.position.y + screen.size.y - size.y - 48
-		)
-	)
+	DisplayServer.window_set_position(_default_window_position())
 
 	_chat.ui_blocking_changed.connect(_on_ui_blocking_changed)
 	_llm_settings.ui_blocking_changed.connect(_on_ui_blocking_changed)
@@ -209,16 +202,23 @@ func _hide_to_tray() -> void:
 	DisplayServer.window_set_position(Vector2i(-10000, -10000))
 
 
+func _default_window_position() -> Vector2i:
+	## Bottom-right corner of the current screen's usable area.
+	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var size := DisplayServer.window_get_size()
+	return Vector2i(
+		screen.position.x + screen.size.x - size.x - 24,
+		screen.position.y + screen.size.y - size.y - 48
+	)
+
+
 func _show_from_tray() -> void:
 	_window_visible = true
 	var screen := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
 	var size := DisplayServer.window_get_size()
 	var pos := _hidden_window_pos
 	if pos.x < -5000 or pos.y < -5000:
-		pos = Vector2i(
-			screen.position.x + screen.size.x - size.x - 24,
-			screen.position.y + screen.size.y - size.y - 48
-		)
+		pos = _default_window_position()
 	pos.x = clampi(pos.x, screen.position.x, screen.position.x + maxi(screen.size.x - size.x, 0))
 	pos.y = clampi(pos.y, screen.position.y, screen.position.y + maxi(screen.size.y - size.y, 0))
 	DisplayServer.window_set_position(pos)

@@ -2,7 +2,10 @@ class_name LLMConfig
 extends RefCounted
 ## Persisted LLM connection settings (OpenAI-compatible chat API).
 
-const CONFIG_PATH := "res://llm_config.cfg"
+## user:// survives export (res:// is read-only inside the packed .pck)
+## and keeps the API key out of the repository directory.
+const CONFIG_PATH := "user://llm_config.cfg"
+const LEGACY_CONFIG_PATH := "res://llm_config.cfg"
 const SECTION := "llm"
 
 const DEFAULTS := {
@@ -31,9 +34,13 @@ var system_prompt: String = DEFAULTS["system_prompt"]
 
 func load_from_disk() -> void:
 	var cfg := ConfigFile.new()
+	var migrated := false
 	if cfg.load(CONFIG_PATH) != OK:
-		_apply_defaults()
-		return
+		# One-time migration from the old in-repo location.
+		if cfg.load(LEGACY_CONFIG_PATH) != OK:
+			_apply_defaults()
+			return
+		migrated = true
 	enabled = bool(cfg.get_value(SECTION, "enabled", DEFAULTS["enabled"]))
 	base_url = String(cfg.get_value(SECTION, "base_url", DEFAULTS["base_url"]))
 	api_key = String(cfg.get_value(SECTION, "api_key", DEFAULTS["api_key"]))
@@ -43,6 +50,8 @@ func load_from_disk() -> void:
 	timeout_sec = float(cfg.get_value(SECTION, "timeout_sec", DEFAULTS["timeout_sec"]))
 	system_prompt = String(cfg.get_value(SECTION, "system_prompt", DEFAULTS["system_prompt"]))
 	normalize()
+	if migrated:
+		save_to_disk()
 
 
 func save_to_disk() -> Error:
